@@ -1,166 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>REM Recombinator</title>
-  <meta name="description" content="A rejection-heavy procedure for a private knowledge store. Pairs are chosen by an explicit geometric rule, and almost every hypothesis is discarded. The public note uses seven fictional sentences.">
-  <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='white' width='32' height='32'/%3E%3Cpath d='M6 26 V6 H10 V22 H22 V26 Z' fill='black'/%3E%3C/svg%3E">
-</head>
-<body>
-  <article class="paper">
-    <header class="running">
-      <span>REM Recombinator</span>
-      <span>a computational note</span>
-    </header>
-
-    <header class="titleblock">
-      <h1>REM Recombinator</h1>
-      <p class="subtitle">Pairs chosen by geometry, and a critic that keeps almost nothing</p>
-      <p class="meta">Public note. The corpus is seven fictional sentences.</p>
-    </header>
-
-    <section class="abstract" id="abstract">
-      <h2>Abstract</h2>
-      <p>Stored fragments are paired by a rule you can recompute. A model may propose one hypothesis from a pair. The hypothesis is discarded when its nearest neighbour falls outside a fixed window, and what remains is kept only if a four-axis score clears two thresholds that the model does not set. The name is a sketch of REM sleep, in which weakly linked traces are reactivated together and most collisions are noise. It is not a claim about brains. The figure on this page is the offline signed feature hash of an invented corpus, projected onto two principal components. It is a reproducibility stand-in, not a semantic embedding. Personal records are not in the repository, the nightly artifact, or this note.</p>
-      <p class="keywords"><span>Keywords.</span> recombination, cosine geometry, novelty, private store.</p>
-    </section>
-
-    <p class="contents"><span class="label">Contents.</span>
-      <a href="#selection">1 Selection</a>
-      <a href="#cycle">2 The published hash</a>
-      <a href="#decision">3 The accept rule</a>
-      <a href="#install">4 A private store</a>
-    </p>
-
-    <section id="selection">
-      <h2 class="section"><span class="no">1</span>Selection</h2>
-      <p class="noindent">Cosine similarity, with a zero vector defined as similarity 0, is</p>
-      <div class="equation">
-        <div class="body" id="tex-1"></div>
-        <div class="eqno">(1)</div>
-      </div>
-      <p>Three rules then keep a pair. Each one is a predicate on the stored vectors and the domain tags, followed by a score. None of them asks a model which pair is interesting.</p>
-      <dl>
-        <dt>Semantic bridge.</dt>
-        <dd>Greedy leader clustering at link 0.55. The pair must sit in different clusters, and the cosine must lie in [0.05, 0.35]. The score is the novelty of the normalised midpoint against every other fragment.</dd>
-        <dt>Analogical transfer.</dt>
-        <dd>The domains must differ, and neither may be unspecified. Inside [0.15, 0.55] the score is the cosine itself: a shared direction across tags.</dd>
-        <dt>Dialectic synthesis.</dt>
-        <dd>A documented list of lexical oppositions, matched on word boundaries, and a cosine in [0.20, 0.75]. The score is tension times closeness to 0.45. The list is a cue, not an entailment check.</dd>
-      </dl>
-      <div class="equation">
-        <div class="body" id="tex-2"></div>
-        <div class="eqno">(2)</div>
-      </div>
-      <div class="algorithm">
-        <div class="alghead"><span>Algorithm 1</span> One cycle</div>
-        <ol>
-          <li>Enumerate pairs in id order and keep those the chosen rule accepts. Above a size cap, sample with a seed.</li>
-          <li>Ask for one hypothesis from the highest-scoring pair. The model does not choose the pair.</li>
-          <li>Drop the hypothesis when its nearest neighbour is above 0.88 or below 0.05.</li>
-          <li>Score four axes in [0, 1]. Accept only when (3) and (4) both hold. Write the parents, the hyperparameters, and the verdict.</li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="cycle">
-      <h2 class="section"><span class="no">2</span>The published hash</h2>
-      <p class="noindent">Figure 1 plays one pass over the committed geometry. The frame is drawn, the seven fragments enter, each rule shows the pair it keeps, and the template critic then rejects its own scores. Every number is taken from <span class="math">geometry.json</span>. The bead travels the chord in this plane. That chord is a picture of the pair. It is not the projection of the embedding midpoint.</p>
-      <figure>
-        <svg id="plot" class="plot" viewBox="0 0 660 452" role="img" aria-label="Animated principal-component plane of the fictional corpus">
-          <g id="frame"></g>
-          <g id="links"></g>
-          <g id="marks"></g>
-          <circle id="bead" r="4.4" fill="#fff" stroke="#000" stroke-width="1.15" opacity="0"></circle>
-          <text id="stage" x="98" y="50" font-family="Latin Modern Roman, serif" font-style="italic" font-size="15" fill="#000"></text>
-          <text id="readout" x="98" y="360" font-family="Latin Modern Mono, ui-monospace, monospace" font-size="13" fill="#000"></text>
-        </svg>
-        <ul class="legend">
-          <li><svg class="key" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.4" fill="#000"></circle></svg> physics</li>
-          <li><svg class="key" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.4" y="3.4" width="9.2" height="9.2" fill="#000"></rect></svg> biology</li>
-          <li><svg class="key" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,2.2 14.2,13.6 1.8,13.6" fill="#000"></polygon></svg> project</li>
-          <li><svg class="key" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.8 14.2,8 8,14.2 1.8,8" fill="#000"></polygon></svg> conversation</li>
-        </ul>
-        <div class="bars" id="bars">
-          <div><span><i>N</i></span><span class="track"><span class="floor"></span><span class="fill" id="fill-n"></span></span><span id="num-n">0.00</span></div>
-          <div><span><i>L</i></span><span class="track"><span class="floor"></span><span class="fill" id="fill-l"></span></span><span id="num-l">0.00</span></div>
-          <div><span><i>F</i></span><span class="track"><span class="floor"></span><span class="fill" id="fill-f"></span></span><span id="num-f">0.00</span></div>
-          <div><span><i>U</i></span><span class="track"><span class="floor"></span><span class="fill" id="fill-u"></span></span><span id="num-u">0.00</span></div>
-        </div>
-        <p class="protocol" id="protocol" aria-live="polite"></p>
-        <p class="controls"><button type="button" id="pause">Pause</button></p>
-        <figcaption><span class="label">Figure 1:</span> First two principal components of the 32-dimensional signed feature hash. The percentages on the axes are the share of variance in that hash. A filled mark is one fragment. The heavy segment is the pair the rule currently keeps. The tick on each critic rule, at 0.30, is the axis floor in (4).</figcaption>
-      </figure>
-      <figure>
-        <svg id="bands" class="bands" viewBox="0 0 660 156" role="img" aria-label="Pair cosines against the window of the rule now playing"></svg>
-        <figcaption><span class="label">Figure 2:</span> Every pair in the fictional corpus, placed by cosine. The shaded interval is the window of the rule playing in Figure 1, and the cursor stops on the pair that rule keeps. Large marks are that pair. Negative cosines fall outside every window. This axis selects pairs. It is not the novelty gate.</figcaption>
-      </figure>
-      <table>
-        <caption><span class="label">Table 1:</span> The entire public corpus. Identifiers match the figures.</caption>
-        <thead>
-          <tr><th>Id</th><th>Domain</th><th>Sentence</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>1</td><td>physics</td><td>Heat always increases entropy in an isolated system.</td></tr>
-          <tr><td>2</td><td>physics</td><td>A feedback controller can decrease variance around a set point.</td></tr>
-          <tr><td>3</td><td>biology</td><td>Selection pressure can shrink diversity inside a local niche.</td></tr>
-          <tr><td>4</td><td>project</td><td>Closed systems always increase entropy when heat flows in and no work leaves.</td></tr>
-          <tr><td>5</td><td>project</td><td>Open systems can export entropy and so decrease it locally.</td></tr>
-          <tr><td>6</td><td>conversation</td><td>Researchers keep a lab notebook so that a later reader can replay the conditions of an experiment.</td></tr>
-          <tr><td>7</td><td>conversation</td><td>A claim without an observation that could refute it is not yet a hypothesis.</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section id="decision">
-      <h2 class="section"><span class="no">3</span>The accept rule</h2>
-      <p class="noindent">The model fills four scores in [0, 1]. The composite and the accept bit are computed here:</p>
-      <div class="equation" id="eq-c">
-        <div class="body" id="tex-3"></div>
-        <div class="eqno">(3)</div>
-      </div>
-      <div class="equation">
-        <div class="body" id="tex-4"></div>
-        <div class="eqno">(4)</div>
-      </div>
-      <p>On the published cycle the template model scores every axis at 0.50, so <i>C</i> = 0.500 and the report is rejected. That is the gate working. Moving a rule below recomputes (3) and (4) and holds the animation.</p>
-      <form id="critic" class="critic">
-        <label>Novelty <input id="novelty" type="range" min="0" max="1" step="0.01" value="0.50" aria-valuemin="0" aria-valuemax="1"> <output data-out="novelty">0.50</output></label>
-        <label>Coherence <input id="coherence" type="range" min="0" max="1" step="0.01" value="0.50"> <output data-out="logical_coherence">0.50</output></label>
-        <label>Falsifiability <input id="falsifiability" type="range" min="0" max="1" step="0.01" value="0.50"> <output data-out="falsifiability">0.50</output></label>
-        <label>Utility <input id="utility" type="range" min="0" max="1" step="0.01" value="0.50"> <output data-out="cross_domain_utility">0.50</output></label>
-      </form>
-      <p class="controls">
-        <button type="button" id="preset-template">Template, 0.50</button>
-        <button type="button" id="preset-pass">Clears both gates</button>
-        <button type="button" id="preset-floor">One axis fails</button>
-      </p>
-      <p id="verdict" class="decision" role="status"></p>
-    </section>
-
-    <section id="install">
-      <h2 class="section"><span class="no">4</span>A private store</h2>
-      <p class="noindent">One command installs the program under the home directory and registers a local stdio server. Any chat client that can launch that process can call it. The command does not read a transcript and does not upload a database. No API key is required. The registered embedder is the offline hash, and the registered model is the template.</p>
-      <pre class="verbatim" id="command">curl -fsSL https://raw.githubusercontent.com/bernhardbrugger/rem-recombinator/main/install.sh | bash</pre>
-      <p class="controls"><button type="button" id="copy">Copy the command</button></p>
-      <div class="remark">
-        <p><span class="env">Remark.</span> Fragment text leaves the machine only if <span class="math">REM_EMBEDDER</span> or <span class="math">REM_LLM</span> is later pointed at an API and keys are added in the local environment. Those keys are not part of this note.</p>
-      </div>
-      <p class="noindent">A corpus already on the machine is imported locally. A directory of notes uses the folder name as the domain. The command <span class="math">demo</span> reruns this fictional sample in a temporary database and does not open your store.</p>
-      <pre class="verbatim">rem-recombinator import ./fragments.json --embedder hashing
-rem-recombinator import ./notes/ --embedder hashing
-rem-recombinator demo</pre>
-      <p class="noindent"><span class="math">fragments.json</span> has the shape <span class="math">{"fragments": [{"text": "...", "domain": "physics"}]}</span>. The source and the manual are at <a href="https://github.com/bernhardbrugger/rem-recombinator">github.com/bernhardbrugger/rem-recombinator</a>.</p>
-    </section>
-
-    <footer>
-      <p>Thresholds are the repository defaults. The plane is produced by <span class="math">scripts/build_demo_geometry.py</span> and checked against that function. Displayed mathematics is set with KaTeX, under the MIT license in <span class="math">vendor/katex/LICENSE</span>. Latin Modern is used under the GUST Font License, in <span class="math">fonts/GUST-FONT-LICENSE.txt</span>.</p>
-    </footer>
-  </article>
-  <script src="vendor/katex/katex.min.js"></script>
-  <script src="site.js"></script>
-</body>
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REM Recombinator · Interaktive Demo</title>
+<meta name="description" content="Kombiniere eigene Notizen und prüfe Hypothesen mit drei Auswahlverfahren direkt im Browser.">
+<link rel="stylesheet" href="lab.css">
+<header><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="17" cy="17" rx="8" ry="16" transform="rotate(45 17 17)"/><ellipse cx="17" cy="17" rx="8" ry="16" transform="rotate(-45 17 17)"/><circle cx="17" cy="17" r="2" fill="currentColor"/></svg>REM Recombinator</a>
+<nav><a href="#demo">Demo</a><a href="method.html" lang="en">Method (EN)</a><a href="https://github.com/bernhardbrugger/rem-recombinator">GitHub →</a></nav></header>
+<main>
+<section class="hero">
+<canvas width="1200" height="1100" aria-hidden="true"></canvas>
+<div><small>Open Source &nbsp; / &nbsp; Wissensexperiment</small>
+<h1>Alte Notizen.<br><em>Neue Ideen.</em></h1>
+<p>Welche deiner Notizen gehören zusammen? REM Recombinator findet überraschende Paare und prüft, ob daraus eine neue, testbare Hypothese entsteht.</p>
+<a class="primary" href="#demo">Demo starten &nbsp; ↓</a> <a class="more" href="method.html#install">Lokal installieren →</a></div>
+</section>
+<section id="demo">
+<small>Interaktive Demo</small>
+<h2>Fragmente kombinieren</h2>
+<p>Teste die sieben fiktiven Notizen oder bearbeite sie. Deine Eingaben bleiben im Browser.</p>
+<div class="grid">
+<div class="panel">
+<h3>01 &nbsp; Notizen <button id="reset">Zurücksetzen</button></h3>
+<p>Pro Zeile ein Fachgebiet und ein englischer Text, getrennt durch |</p>
+<textarea id="notes" aria-label="Notizen" maxlength="8000" rows="11" spellcheck="false"></textarea>
+<label for="strategy">Auswahlverfahren</label>
+<select id="strategy"><option>Semantische Brücke</option><option>Analogie</option><option>Dialektische Synthese</option></select>
+<p id="rule"></p>
+<button class="primary" id="run">Paare berechnen →</button>
+</div>
+<div class="panel"><h3>02 &nbsp; Beste Paare</h3>
+<div id="pairs" aria-live="polite"></div>
+<p>Das Offline-Verfahren verteilt englische Wörter auf 32 Zahlenwerte. Gleiche Werte können zufällig entstehen. Der Kosinus misst hier nur die Ähnlichkeit dieser Vektoren.</p></div>
+</div>
+<section id="review" hidden>
+<h2>Hypothese prüfen</h2>
+<p>Du übernimmst hier die Rolle des Sprachmodells. Formuliere für das gewählte Paar eine englische Hypothese und bewerte sie selbst. Die Demo wendet die Entscheidungsregeln des Projekts an.</p>
+<div class="grid">
+<div class="panel"><h3>03 &nbsp; Deine Hypothese</h3><p id="parents"></p>
+<textarea id="idea" aria-label="Hypothese" maxlength="1000" rows="4" placeholder="If … then …" spellcheck="false"></textarea>
+<p>Der höchste Kosinus zu einer Notiz muss zwischen 0,05 und 0,88 liegen.</p></div>
+<div class="panel"><h3>04 &nbsp; Bewertung</h3><div id="axes"></div>
+<p>Mindestens 30 % je Kriterium und 60 % im gewichteten Mittel.</p>
+<strong id="decision" aria-live="polite"></strong></div></div></section>
+</section>
+</main>
+<footer>REM Recombinator &nbsp; / &nbsp; <a href="method.html">Methodik und Quellen →</a></footer>
+<script src="lab.js" defer></script>
 </html>

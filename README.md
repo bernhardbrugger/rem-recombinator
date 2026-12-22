@@ -2,7 +2,7 @@
 
 A rejection-heavy procedure for a private knowledge store. Pairs of fragments are chosen by an explicit geometric rule, a model may propose one hypothesis, and the code discards it unless it clears a novelty window and a four-axis critic. The name is a sketch of REM sleep, in which weakly linked traces are reactivated together and most of those collisions are noise. It is not a claim about brains.
 
-The public note draws the method on seven fictional sentences, including the animated geometry:
+Try the interactive German demo with seven fictional sentences or your own notes. Pair ranking runs locally in the browser. You supply the hypothesis and critic scores. The [English technical note](https://bernhardbrugger.github.io/rem-recombinator/method.html) explains the geometry and decision rules.
 
 **[bernhardbrugger.github.io/rem-recombinator](https://bernhardbrugger.github.io/rem-recombinator/)**
 
