@@ -71,3 +71,20 @@ def test_exhaustive_selection_ignores_seed(store, config):
     assert [(item.fragment_a.id, item.fragment_b.id) for item in first] == [
         (item.fragment_a.id, item.fragment_b.id) for item in second
     ]
+
+
+@pytest.mark.parametrize("strategy", ["analogical_transfer", "dialectic_synthesis"])
+def test_top_pairs_break_ties_by_oriented_ids_without_clustering(store, config, monkeypatch, strategy):
+    def unexpected_clustering(*args):
+        pytest.fail("Only semantic bridges need clusters")
+
+    monkeypatch.setattr("rem_recombinator.strategies.assign_clusters", unexpected_clustering)
+    for i in range(3):
+        _seed(store, f"always {i}", "physics", unit(1, 0, 0))
+        _seed(store, f"never {i}", "biology", unit(0.35, 0.94, 0))
+    fragments = sorted(store.all_fragments(), key=lambda fragment: fragment.id)
+    pairs = select_pairs(fragments[::-1], strategy, config, random.Random(0), 2)
+    indices = [(1, 0), (1, 2)] if strategy == "analogical_transfer" else [(0, 1), (0, 3)]
+    assert [(pair.fragment_a.id, pair.fragment_b.id) for pair in pairs] == [
+        (fragments[i].id, fragments[j].id) for i, j in indices
+    ]

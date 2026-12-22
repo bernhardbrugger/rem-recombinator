@@ -27,6 +27,7 @@ Dialectic synthesis
 
 from __future__ import annotations
 
+import heapq
 import random
 import re
 from collections.abc import Iterator
@@ -109,30 +110,38 @@ def select_pairs(
         raise ValueError(f"unknown strategy {strategy!r}")
     if n < 1 or len(fragments) < 2:
         return []
-    clusters = assign_clusters(fragments, config.cluster_link_threshold)
-    ranked: list[PairSelection] = []
-    for left, right in _iter_pairs(fragments, rng, config.pair_enumeration_cap):
-        selection = _score_pair(left, right, strategy, config, fragments, clusters)
-        if selection is not None:
-            ranked.append(selection)
-    ranked.sort(key=lambda item: (-item.selection_score, _id(item.fragment_a), _id(item.fragment_b)))
-    return ranked[:n]
+    candidates = _eligible_pairs(fragments, strategy, config, rng)
+    return heapq.nsmallest(
+        n,
+        candidates,
+        key=lambda item: (-item.selection_score, _id(item.fragment_a), _id(item.fragment_b)),
+    )
 
 
-def _score_pair(
-    left: Fragment,
-    right: Fragment,
+def _eligible_pairs(
+    fragments: list[Fragment],
     strategy: str,
     config: ExperimentConfig,
-    fragments: list[Fragment],
-    clusters: dict[int, int],
-) -> PairSelection | None:
-    similarity = cosine_similarity(left.embedding, right.embedding)
-    if strategy == "semantic_bridge":
-        return _bridge(left, right, similarity, config, fragments, clusters)
-    if strategy == "analogical_transfer":
-        return _analogy(left, right, similarity, config)
-    return _dialectic(left, right, similarity, config)
+    rng: random.Random,
+) -> Iterator[PairSelection]:
+    clusters = (
+        assign_clusters(fragments, config.cluster_link_threshold)
+        if strategy == "semantic_bridge"
+        else None
+    )
+    for left, right in _iter_pairs(fragments, rng, config.pair_enumeration_cap):
+        if clusters is not None:
+            if clusters[_id(left)] == clusters[_id(right)]:
+                continue
+            similarity = cosine_similarity(left.embedding, right.embedding)
+            selection = _bridge(left, right, similarity, config, fragments)
+        elif strategy == "analogical_transfer":
+            selection = _analogy(left, right, config)
+        else:
+            similarity = cosine_similarity(left.embedding, right.embedding)
+            selection = _dialectic(left, right, similarity, config)
+        if selection is not None:
+            yield selection
 
 
 def _bridge(
@@ -141,10 +150,7 @@ def _bridge(
     similarity: float,
     config: ExperimentConfig,
     fragments: list[Fragment],
-    clusters: dict[int, int],
 ) -> PairSelection | None:
-    if clusters[_id(left)] == clusters[_id(right)]:
-        return None
     if not config.min_similarity_for_candidate <= similarity <= config.max_similarity_for_candidate:
         return None
     ordered = _by_id(left, right)
@@ -169,13 +175,13 @@ def _bridge(
 def _analogy(
     left: Fragment,
     right: Fragment,
-    similarity: float,
     config: ExperimentConfig,
 ) -> PairSelection | None:
     domain_a = _domain(left)
     domain_b = _domain(right)
     if domain_a == domain_b or domain_a == "unspecified" or domain_b == "unspecified":
         return None
+    similarity = cosine_similarity(left.embedding, right.embedding)
     if not config.analogical_min_similarity <= similarity <= config.analogical_max_similarity:
         return None
     source, target = (left, right) if domain_a <= domain_b else (right, left)
