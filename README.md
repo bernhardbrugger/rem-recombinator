@@ -1,10 +1,14 @@
 # REM Recombinator
 
-A rejection-heavy procedure for a private knowledge store. Pairs of fragments are chosen by an explicit geometric rule, a model may propose one hypothesis, and the code discards it unless it clears a novelty window and a four-axis critic. The name is a sketch of REM sleep, in which weakly linked traces are reactivated together and most of those collisions are noise. It is not a claim about brains.
+Find unexpected pairs in your notes and test whether they suggest a new hypothesis.
 
-Try the interactive German demo with seven fictional sentences or your own notes. Pair ranking runs locally in the browser. You supply the hypothesis and critic scores. The [English technical note](https://bernhardbrugger.github.io/rem-recombinator/method.html) explains the geometry and decision rules.
+[![REM Recombinator demo showing the “Old notes. New ideas.” headline and a blue and violet particle cloud](.github/assets/demo.png)](https://bernhardbrugger.github.io/rem-recombinator/)
 
-**[bernhardbrugger.github.io/rem-recombinator](https://bernhardbrugger.github.io/rem-recombinator/)**
+**[Try the live demo](https://bernhardbrugger.github.io/rem-recombinator/#demo)** · [Read the method](https://bernhardbrugger.github.io/rem-recombinator/method.html) · [Install locally](#install)
+
+Start with seven fictional notes or paste your own. The demo ranks pairs in your browser. You write the hypothesis and rate it on four criteria. Your text stays on your device.
+
+In the full pipeline, a model can propose a hypothesis for each pair. The code rejects it if it falls outside the novelty window or fails the four quality checks. The name borrows from REM sleep as a metaphor for connecting distant memories.
 
 Personal chats are not in this repository, not in the nightly artifact, and not on that page.
 

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>REM Recombinator · Interaktive Demo</title>
+  <title>REM Recombinator · Interactive demo</title>
   <meta
     name="description"
-    content="Kombiniere eigene Notizen und prüfe Hypothesen mit drei Auswahlverfahren direkt im Browser."
+    content="Pair your notes using three strategies and test a hypothesis in your browser."
   />
   <link rel="stylesheet" href="lab.css" />
   <header>
@@ -24,7 +24,7 @@
       >REM Recombinator</a
     >
     <nav>
-      <a href="#demo">Demo</a><a href="method.html" lang="en">Method (EN)</a
+      <a href="#demo">Demo</a><a href="method.html" lang="en">Method</a
       ><a href="https://github.com/bernhardbrugger/rem-recombinator"
         >GitHub →</a
       >
@@ -34,84 +34,70 @@
     <section class="hero">
       <canvas width="1200" height="1100" aria-hidden="true"></canvas>
       <div>
-        <small>Open Source &nbsp; / &nbsp; Wissensexperiment</small>
-        <h1>Alte Notizen.<br /><em>Neue Ideen.</em></h1>
+        <small>Open source &nbsp; / &nbsp; Local processing</small>
+        <h1>Old notes.<br /><em>New ideas.</em></h1>
         <p>
-          Welche deiner Notizen gehören zusammen? REM Recombinator findet
-          überraschende Paare und prüft, ob daraus eine neue, testbare Hypothese
-          entsteht.
-        </p>
-        <a class="primary" href="#demo">Demo starten &nbsp; ↓</a>
-        <a class="more" href="method.html#install">Lokal installieren →</a>
+          Find unexpected connections between your notes. Pick a pair, write a hypothesis, and see whether it passes the novelty and quality checks.</p>
+        <a class="primary" href="#demo">Try the demo &nbsp; ↓</a>
+        <a class="more" href="method.html#install">Install locally →</a>
       </div>
     </section>
     <section id="demo">
-      <small>Interaktive Demo</small>
-      <h2>Fragmente kombinieren</h2>
+      <small>Interactive demo</small>
+      <h2>Pair your notes</h2>
       <p>
-        Teste die sieben fiktiven Notizen oder bearbeite sie. Deine Eingaben
-        bleiben im Browser.
-      </p>
+        Start with seven fictional notes or paste your own. Everything runs in your browser.</p>
       <div class="grid">
         <div class="panel">
-          <h3>01 &nbsp; Notizen <button id="reset">Zurücksetzen</button></h3>
+          <h3>01 &nbsp; Notes <button id="reset">Reset sample</button></h3>
           <p>
-            Pro Zeile ein Fachgebiet und ein englischer Text, getrennt durch |
-          </p>
+            Enter one note per line using the format <code>domain | English text</code>.</p>
           <textarea
             id="notes"
-            aria-label="Notizen"
+            aria-label="Notes"
             maxlength="8000"
             rows="11"
             spellcheck="false"
           ></textarea>
-          <label for="strategy">Auswahlverfahren</label>
+          <label for="strategy">Pairing strategy</label>
           <select id="strategy">
-            <option>Semantische Brücke</option>
-            <option>Analogie</option>
-            <option>Dialektische Synthese</option>
+            <option>Semantic bridge</option>
+            <option>Analogical transfer</option>
+            <option>Dialectic synthesis</option>
           </select>
           <p id="rule"></p>
-          <button class="primary" id="run">Paare berechnen →</button>
+          <button class="primary" id="run">Find pairs →</button>
         </div>
         <div class="panel">
-          <h3>02 &nbsp; Beste Paare</h3>
+          <h3>02 &nbsp; Top pairs</h3>
           <div id="pairs" aria-live="polite"></div>
           <p>
-            Das Offline-Verfahren verteilt englische Wörter auf 32 Zahlenwerte.
-            Gleiche Werte können zufällig entstehen. Der Kosinus misst hier nur
-            die Ähnlichkeit dieser Vektoren.
-          </p>
+            The demo hashes words into 32 dimensions. Cosine similarity measures how closely these vectors align. Unrelated words can overlap by chance.</p>
         </div>
       </div>
       <section id="review" hidden>
-        <h2>Hypothese prüfen</h2>
+        <h2>Test a hypothesis</h2>
         <p>
-          Du übernimmst hier die Rolle des Sprachmodells. Formuliere für das
-          gewählte Paar eine englische Hypothese und bewerte sie selbst. Die
-          Demo wendet die Entscheidungsregeln des Projekts an.
-        </p>
+          Here you play the role of the language model. Write a hypothesis that connects the selected notes, then rate it on four criteria. The demo applies the same thresholds as the Python pipeline.</p>
         <div class="grid">
           <div class="panel">
-            <h3>03 &nbsp; Deine Hypothese</h3>
+            <h3>03 &nbsp; Your hypothesis</h3>
             <p id="parents"></p>
             <textarea
               id="idea"
-              aria-label="Hypothese"
+              aria-label="Hypothesis"
               maxlength="1000"
               rows="4"
               placeholder="If … then …"
               spellcheck="false"
             ></textarea>
             <p>
-              Der höchste Kosinus zu einer Notiz muss zwischen 0,05 und 0,88
-              liegen.
-            </p>
+              The highest cosine similarity to any note must fall between 0.05 and 0.88.</p>
           </div>
           <div class="panel">
-            <h3>04 &nbsp; Bewertung</h3>
+            <h3>04 &nbsp; Your ratings</h3>
             <div id="axes"></div>
-            <p>Mindestens 30 % je Kriterium und 60 % im gewichteten Mittel.</p>
+            <p>Each criterion needs at least 30% and the weighted average must reach 60%.</p>
             <strong id="decision" aria-live="polite"></strong>
           </div>
         </div>
@@ -120,7 +106,7 @@
   </main>
   <footer>
     REM Recombinator &nbsp; / &nbsp;
-    <a href="method.html">Methodik und Quellen →</a>
+    <a href="method.html">Method and references →</a>
   </footer>
   <script src="lab.js" defer></script>
 </html>

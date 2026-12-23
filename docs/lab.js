@@ -29,7 +29,7 @@ function draw() {
           80 * Math.sin(2 * v);
       const scatter = rand() ** 7 * 95;
       ctx.fillStyle = Math.sin(v + u * 0.15) > 0 ? "#9574ff" : "#69cdff";
-      ctx.globalAlpha = 0.12 + 0.48 * rand() ** 3;
+      ctx.globalAlpha = 0.24 + 0.65 * rand() ** 3;
       ctx.beginPath();
       ctx.arc(
         x + scatter * (rand() - 0.5),
@@ -139,7 +139,7 @@ function invalidate() {
   version++;
   reviewVersion++;
   el("review").hidden = true;
-  pairs.textContent = "Änderungen mit „Paare berechnen“ übernehmen.";
+  pairs.textContent = "Select “Find pairs” to apply your changes.";
 }
 function choose(button, text) {
   for (const item of pairs.children)
@@ -154,9 +154,9 @@ async function run() {
   const current = version,
     mode = strategy.selectedIndex;
   el("rule").textContent = [
-    "Verschiedene Cluster, Kosinus 0,05–0,35. Ein ungewöhnlicher Mittelpunkt erhöht den Rang.",
-    "Verschiedene Fachgebiete, Kosinus 0,15–0,55. Die größte Ähnlichkeit gewinnt.",
-    "Englische Gegensatzpaare wie always und never, Kosinus 0,20–0,75. Idealwert 0,45.",
+    "Different clusters, cosine 0.05–0.35. Pairs rank higher when their midpoint is farther from other notes.",
+    "Different domains, cosine 0.15–0.55. The closest match wins.",
+    "Opposing words such as always and never, cosine 0.20–0.75. The target is 0.45.",
   ][mode];
   const lines = notes.value.split(/\n/).filter((s) => s.trim());
   if (
@@ -165,10 +165,10 @@ async function run() {
     lines.some((s) => !/^\s*[^|]*[^|\s][^|]*\|.*[a-z0-9]/i.test(s))
   ) {
     pairs.textContent =
-      "Bitte 2 bis 30 Zeilen im Format „Fachgebiet | English text“ eingeben.";
+      "Enter 2 to 30 lines in the format “domain | English text”.";
     return;
   }
-  pairs.textContent = "Berechne …";
+  pairs.textContent = "Calculating …";
   try {
     const rows = await Promise.all(
       lines.map(async (line, i) => {
@@ -188,10 +188,10 @@ async function run() {
     pairs.replaceChildren();
     if (!results.length) {
       pairs.textContent =
-        "Kein Paar erfüllt beide Bedingungen. Ändere die Notizen oder das Verfahren.";
+        "No pairs match this strategy. Edit the notes or try another strategy.";
       if (mode === 2 && notes.value === sample) {
         const example = document.createElement("button");
-        example.textContent = "Gegensatzbeispiel anhängen →";
+        example.textContent = "Add an example with opposing words →";
         example.onclick = () => {
           notes.value += "\nscience | Heat never increases entropy.";
           run();
@@ -216,7 +216,7 @@ async function run() {
   } catch {
     if (current === version)
       pairs.textContent =
-        "Berechnung fehlgeschlagen. Öffne die Seite über HTTPS in einem aktuellen Browser.";
+        "Unable to calculate pairs. Open this page over HTTPS in a modern browser.";
   }
 }
 
@@ -225,7 +225,7 @@ async function evaluateIdea() {
     out = el("decision"),
     text = el("idea").value;
   if (!/[a-z0-9]/i.test(text)) {
-    out.textContent = "Gib eine englische Hypothese ein.";
+    out.textContent = "Enter a hypothesis in English.";
     return;
   }
   const v = await embed(text);
@@ -238,15 +238,15 @@ async function evaluateIdea() {
   const total = dot(scores, Object.values(limits.weights));
   const verdict =
     nearest > limits.novelty_ceiling
-      ? "Zu ähnlich"
+      ? "Too similar"
       : nearest < limits.incoherence_floor
-        ? "Zu weit entfernt"
+        ? "Too distant"
         : Math.min(...scores) < limits.axis_floor
-          ? "Einzelwert zu niedrig"
+          ? "Individual rating too low"
           : total < limits.accept
-            ? "Gesamtwert zu niedrig"
-            : "Angenommen";
-  out.textContent = `${verdict} · Kosinus ${nearest.toFixed(3)} · Gesamt ${(total * 100).toFixed(1)} %`;
+            ? "Weighted average too low"
+            : "Accepted";
+  out.textContent = `${verdict} · Cosine ${nearest.toFixed(3)} · Overall ${(total * 100).toFixed(1)}%`;
 }
 
 function reset() {
@@ -264,24 +264,24 @@ async function init() {
   limits = data.thresholds;
   sample = data.fragments.map((f) => f.domain + " | " + f.text).join("\n");
   [
-    "Neuheit",
-    "Logik",
-    "Widerlegbarkeit",
-    "Fächerübergreifender Nutzen",
+    "Novelty",
+    "Logical coherence",
+    "Falsifiability",
+    "Cross-domain utility",
   ].forEach((name, i) => {
     const label = document.createElement("label"),
       slider = document.createElement("input"),
       value = document.createElement("span");
     slider.type = "range";
     slider.value = 60;
-    const update = () => (value.textContent = slider.value + " %");
+    const update = () => (value.textContent = slider.value + "%");
     update();
     slider.oninput = () => {
       update();
       evaluateIdea();
     };
     label.append(
-      name + " (" + Object.values(limits.weights)[i] * 100 + " %) · ",
+      name + " (" + Object.values(limits.weights)[i] * 100 + "%) · ",
       value,
       slider,
     );
@@ -297,5 +297,5 @@ async function init() {
 init().catch(
   () =>
     (pairs.textContent =
-      "Beispieldaten konnten nicht geladen werden. Bitte neu laden."),
+      "Could not load sample notes. Reload the page to try again."),
 );
